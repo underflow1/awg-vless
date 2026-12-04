@@ -12,12 +12,14 @@ $tools = Join-Path $PSScriptRoot 'tools'
 $goExe = Join-Path $tools 'go\bin\go.exe'
 $goZip = Join-Path $tools 'go1.27.3.windows-amd64.zip'
 $goHash = 'f26081f438319757f8a1b46d7d0b2c5ec7583d4038e485e0aa725cfde7885fff'
-if (-not (Test-Path -LiteralPath $goExe -PathType Leaf)) {
+$goReady = Join-Path $tools "go\.extracted-$goHash"
+if (-not ((Test-Path -LiteralPath $goExe -PathType Leaf) -and (Test-Path -LiteralPath $goReady -PathType Leaf))) {
     if ((Get-FileHash -LiteralPath $goZip -Algorithm SHA256).Hash -ine $goHash) {
         throw 'The bundled Go archive failed its SHA-256 check.'
     }
     Write-Host 'Extracting portable Go 1.27.3...'
-    Expand-Archive -LiteralPath $goZip -DestinationPath $tools -Force
+    Expand-Archive -LiteralPath $goZip -DestinationPath $tools -Force -ErrorAction Stop
+    $null = New-Item -ItemType File -Path $goReady -Force
 }
 
 function Invoke-Go {
