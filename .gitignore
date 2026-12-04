@@ -1,0 +1,8 @@
+/dist/
+/tools/go/
+*.conf
+*.uapi
+settings.dpapi
+*.log
+/HANDOVER.txt
+/release/AWG-VLESS.exe

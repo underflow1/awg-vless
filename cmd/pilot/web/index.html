@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWG + VLESS</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar" id="titlebar">
+      <span class="app-icon" aria-hidden="true"></span><span>AWG + VLESS</span>
+      <div class="window-buttons">
+        <button type="button" id="browser-quit" hidden aria-label="Завершить AWG + VLESS">×</button>
+        <button type="button" data-window="minimize" aria-label="Свернуть">−</button>
+        <button type="button" data-window="maximize" aria-label="Развернуть или восстановить размер">□</button>
+        <button type="button" data-window="hide" aria-label="Свернуть в трей">×</button>
+      </div>
+    </header>
+    <main class="content" id="content">
+      <section class="vless" aria-labelledby="vless-title">
+        <div class="control heading vless-heading">
+          <div class="control">
+            <h1 id="vless-title">VLESS / Xray</h1>
+            <div id="server-mode" class="mode-switch" role="group" aria-label="Режим выбора сервера Xray">
+              <button type="button" data-server-mode="groups" aria-pressed="true" disabled>Группы</button>
+              <button type="button" data-server-mode="all" aria-pressed="false" disabled>Все серверы</button>
+            </div>
+          </div>
+          <button id="open-schedule" class="text-button secondary" type="button" disabled>Автообновление</button>
+        </div>
+        <div class="control subscription">
+          <input class="field" id="subscription" aria-label="Ссылка на подписку" type="password" autocomplete="off" spellcheck="false" placeholder="Ссылка на подписку">
+          <button class="button" id="load" type="button" disabled>Загрузить</button>
+          <button class="button" id="refresh" type="button" disabled>Обновить сейчас</button>
+        </div>
+        <p id="updated" class="secondary subscription-meta"></p>
+        <div class="boards" id="vless-boards">
+          <div class="choices">
+            <div class="board-heading">Выбор узла</div>
+            <div class="choices-scroll" id="choices" aria-label="Группы и серверы"></div>
+          </div>
+          <button class="grip panel-grip" type="button" aria-label="Изменить ширину панелей Xray" data-resize="split"></button>
+          <div class="members">
+            <div class="board-heading member-heading">
+              <span id="group-title" aria-live="polite">Серверы</span>
+              <span id="ranking-updated" class="secondary" hidden></span>
+            </div>
+            <div class="members-scroll">
+              <table aria-label="Результаты проверки серверов">
+                <thead><tr>
+                  <th scope="col">Сервер</th>
+                  <th scope="col"><span id="group-server-check">HTTPS</span><button class="sort-column" type="button" data-sort="Success" title="Успешность HTTPS за последние две минуты" hidden>Успешность</button></th>
+                  <th scope="col" class="time"><span id="group-server-time">Время</span><button class="sort-column" type="button" data-sort="Millis" title="Средний отклик HTTPS за последние две минуты" hidden>Отклик</button></th>
+                  <th scope="col" class="time" id="server-checked" hidden><button class="sort-column" type="button" data-sort="CheckedAt" title="Время последней завершённой проверки">Проверен</button></th>
+                </tr></thead>
+                <tbody id="servers"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="vless-footer">
+          <div id="xray-status">
+            <p class="xray-current"><span id="xray-endpoint" aria-live="polite">Xray отключён</span><span id="xray-latency" hidden></span></p>
+            <p id="xray-switch" class="secondary" aria-live="polite" hidden></p>
+          </div>
+          <div class="mode-switch chart-mode" role="group" aria-label="Режим графика">
+            <button type="button" data-chart-mode="traffic" aria-pressed="false" aria-controls="xray-chart">Трафик</button>
+            <button type="button" data-chart-mode="latency" aria-pressed="false" aria-controls="xray-chart">Задержка</button>
+            <button type="button" data-chart-mode="combined" aria-pressed="true" aria-controls="xray-chart">Вместе</button>
+          </div>
+          <button class="button main" type="button" id="transport" disabled>Включить Xray</button>
+          <div class="traffic" aria-label="График Xray за последние две минуты">
+            <div class="chart-plot" id="xray-chart">
+              <div class="chart-axis traffic-axis" id="xray-traffic-axis" data-chart-series="traffic" aria-hidden="true">Б/с</div>
+              <canvas id="sparkline" role="img" aria-label="Скорость и сглаженная задержка HTTPS через Xray за последние две минуты"></canvas>
+              <div class="chart-axis latency-axis" id="xray-latency-axis" data-chart-series="latency" aria-hidden="true">
+                <span id="xray-latency-max">мс</span><span id="xray-latency-min">0</span>
+              </div>
+              <div class="chart-time" aria-hidden="true"><span>−2 мин</span><span>−1 мин</span><span>Сейчас</span></div>
+            </div>
+            <div class="chart-legend">
+              <span class="rx chart-key" id="xray-rx" data-chart-series="traffic"><span class="chart-direction">Входящий </span><span id="xray-rx-total">↓ 0 Б</span></span>
+              <span class="tx chart-key" id="xray-tx" data-chart-series="traffic"><span class="chart-direction">Исходящий </span><span id="xray-tx-total">↑ 0 Б</span></span>
+              <span class="latency chart-key" id="xray-latency-legend" data-chart-series="latency" title="Последний замер HTTPS">HTTPS · —</span>
+              <span class="chart-timeouts" id="xray-timeouts" data-chart-series="latency"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <button class="grip section-grip" type="button" aria-label="Изменить высоту секций" data-resize="height"></button>
+      <section class="wireguard" aria-labelledby="wg-title">
+        <div class="control heading"><h2 id="wg-title">AmneziaWG</h2></div>
+        <div class="wg-boards" id="wg-boards">
+          <div class="tunnel-list" id="profiles" aria-label="Туннели AmneziaWG"></div>
+          <button class="grip panel-grip" type="button" aria-label="Изменить ширину панелей AmneziaWG" data-resize="wgSplit"></button>
+          <div class="wg-side">
+            <button class="button" type="button" id="wg-toggle" disabled>Подключить</button>
+            <p id="wg-counters" class="secondary">↓ 0 Б · ↑ 0 Б</p>
+            <div class="wg-indicators" role="group" aria-label="Состояние AmneziaWG">
+              <span id="wg-handshake" class="wg-indicator" role="img" tabindex="0" data-status="off" aria-label="Рукопожатие · туннель отключён">
+                <span class="wg-lock" aria-hidden="true"></span><span class="wg-mark" aria-hidden="true">–</span>
+              </span>
+              <span id="wg-icmp" class="wg-indicator" role="img" tabindex="0" data-status="off" aria-label="ICMP · туннель отключён">
+                <span class="wg-pulse" aria-hidden="true"></span><span class="wg-mark" aria-hidden="true">–</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="control wg-actions">
+          <button class="button" type="button" id="import" disabled>Импорт .conf</button>
+          <button class="button" type="button" id="create" disabled>Создать</button>
+          <button class="button" type="button" id="edit" disabled>Редактировать</button>
+          <input id="file" type="file" accept=".conf,text/plain" hidden>
+        </div>
+      </section>
+      <footer class="preferences">
+        <div class="preferences-heading">
+          <button class="text-button journal-link" type="button" id="journal">Журнал подключения ↗</button>
+          <button class="button" type="button" id="open-settings">Настройки</button>
+        </div>
+        <p id="notice" class="notice" role="status"></p>
+      </footer>
+    </main>
+    <div class="resize-edge edge-right" data-edge="x" aria-hidden="true"></div>
+    <div class="resize-edge edge-bottom" data-edge="y" aria-hidden="true"></div>
+    <div class="resize-edge edge-corner" data-edge="xy" aria-hidden="true"></div>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <h2 id="settings-title">Настройки</h2>
+    <label class="theme-setting">Тема
+      <select id="theme" disabled>
+        <option value="system">Системная</option>
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="autoload"> Запускать с Windows</label>
+    <label class="check"><input type="checkbox" id="remember"> Сохранять состояние подключения при выходе</label>
+    <div id="kill-switch-preference">
+      <label class="check"><input type="checkbox" id="kill-switch" disabled> Kill switch AmneziaWG</label>
+      <p class="secondary kill-switch-state" id="kill-switch-state" role="status">Защищать AllowedIPs при обрыве VPN</p>
+    </div>
+    <fieldset class="probe-settings">
+      <legend>Проверка соединения</legend>
+      <p class="secondary" id="probe-cadence"></p>
+      <label class="control">Резервов одновременно <input class="field hours" id="probe-slots" type="number" min="1" max="30" required></label>
+      <label for="probe-urls">HTTPS-адреса, по одному на строку</label>
+      <textarea class="field" id="probe-urls" rows="4" spellcheck="false"></textarea>
+      <div class="control"><button class="button" id="save-probes" type="button">Применить проверки</button></div>
+    </fieldset>
+    <p class="notice dialog-notice" role="status"></p>
+    <div class="control dialog-actions"><button class="button" type="button" data-close="settings-dialog">Закрыть</button></div>
+  </dialog>
+
+  <dialog id="schedule-dialog" aria-labelledby="schedule-title">
+    <h2 id="schedule-title">Автообновление подписки</h2>
+    <label class="check"><input type="checkbox" id="auto"> Обновлять автоматически</label>
+    <label class="control">Интервал, ч <input type="number" min="1" max="168" class="field hours" id="hours"></label>
+    <p class="notice dialog-notice" role="status"></p>
+    <div class="control dialog-actions">
+      <button class="button" type="button" data-close="schedule-dialog">Отмена</button>
+      <button class="button main" type="button" id="save-schedule">Сохранить</button>
+    </div>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <h2 id="profile-title">Туннель</h2>
+    <label for="profile-name">Имя</label>
+    <input class="field" id="profile-name" maxlength="260" autocomplete="off">
+    <label for="profile-text">Конфигурация AmneziaWG</label>
+    <textarea class="field" id="profile-text" maxlength="262144" spellcheck="false"></textarea>
+    <p class="notice dialog-notice" role="status"></p>
+    <div class="control dialog-actions">
+      <button class="button" type="button" data-close="profile-dialog">Отмена</button>
+      <button class="button main" type="button" id="save-profile">Сохранить</button>
+    </div>
+  </dialog>
+</body>
+</html>

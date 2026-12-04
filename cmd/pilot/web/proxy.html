@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Xray Proxy</title>
+<style>
+:root { color-scheme: dark; font: 15px "Segoe UI", sans-serif; background:#111827; color:#e5e7eb }
+body { margin: 0 auto; padding: 20px; max-width: 720px }
+h1 { margin:0; font-size:24px }
+h2 { font-size:17px; margin:0 0 12px }
+header, .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+header { justify-content:space-between; margin-bottom:16px }
+section { border:1px solid #374151; border-radius:10px; padding:15px; margin-bottom:12px; background:#182233 }
+label { display:block; margin-bottom:8px }
+input, textarea, select, button { font:inherit }
+input[type=password], textarea, select { box-sizing:border-box; background:#111827; color:inherit; border:1px solid #64748b; border-radius:5px; padding:8px }
+input[type=password] { flex:1; min-width:190px }
+textarea { display:block; width:100%; min-height:100px; resize:vertical; font-family:Consolas, monospace }
+button { border:0; border-radius:5px; color:#0a1a2c; background:#93c5fd; padding:8px 12px; cursor:pointer }
+button:disabled { opacity:.5; cursor:default }
+p { margin:8px 0; color:#cbd5e1 }
+#message { color:#fde68a; overflow-wrap:anywhere }
+</style>
+<script defer src="/proxy.js"></script>
+</head>
+<body>
+<header><h1>Xray Proxy</h1><button id="toggle" disabled>Включить системный прокси</button></header>
+<p id="status" role="status">Загрузка настроек…</p>
+<p id="message" role="status"></p>
+<section>
+<h2>Серверы VLESS</h2>
+<label for="source">Ссылка на подписку или vless://</label>
+<form id="subscription" class="row"><input id="source" type="password" autocomplete="off" required><button>Обновить серверы</button></form>
+<p id="nodes"></p>
+</section>
+<section>
+<h2>Маршрутизация</h2>
+<form id="policy">
+<label><input id="routing" type="checkbox"> Применять локальные правила</label>
+<label for="rules">Правила в порядке применения</label>
+<textarea id="rules" spellcheck="false" placeholder="proxy full:example.ru&#10;direct domain:ru&#10;direct geosite:private"></textarea>
+<p>На каждой строке укажите <code>direct</code> или <code>proxy</code>, затем условие <code>domain:</code>, <code>full:</code>, <code>keyword:</code>, <code>regexp:</code>, <code>geosite:</code>, <code>ip:</code> или <code>geoip:</code>. Условия по IP применяются, когда приложение передаёт адрес назначения как IP.</p>
+<div class="row"><label for="fallback">Остальной трафик</label><select id="fallback"><option value="proxy">Через Xray</option><option value="direct">Напрямую</option></select><button>Сохранить правила</button></div>
+</form>
+</section>
+</body>
+</html>
