@@ -18,7 +18,8 @@ if (-not ((Test-Path -LiteralPath $goExe -PathType Leaf) -and (Test-Path -Litera
         throw 'The bundled Go archive failed its SHA-256 check.'
     }
     Write-Host 'Extracting portable Go 1.27.3...'
-    Expand-Archive -LiteralPath $goZip -DestinationPath $tools -Force -ErrorAction Stop
+    & tar.exe -xf $goZip -C $tools
+    if ($LASTEXITCODE -ne 0) { throw 'Could not extract the bundled Go archive.' }
     $null = New-Item -ItemType File -Path $goReady -Force
 }
 

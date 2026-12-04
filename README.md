@@ -147,8 +147,9 @@ Windows. Профили с несколькими `[Peer]` и команды `Pr
 
 ## Разработка на новом компьютере
 
-Для сборки всех трёх клиентов нужен компьютер с Windows x64, Git, PowerShell 7
-(`pwsh`) и Python 3 (`python` в PATH, проверено на 3.11). Выполните в PowerShell
+Для сборки всех трёх клиентов нужны Windows x64 со штатным `tar.exe`, Git,
+PowerShell 7 (`pwsh`) и Python 3 (`python` в PATH, проверено на 3.11).
+Откройте PowerShell и выполните команды
 
 ```powershell
 git clone https://github.com/underflow1/awg-vless.git
